@@ -137,7 +137,7 @@
 <li>
 <strong>Démarrage du cycle dev</strong> : bumper <code>DESCRIPTION</code> → <code>X.Y.Z.9000</code>. <code>NEWS.md</code> et <code>CITATION.cff</code> <strong>restent</strong> sur <code>X.Y.Z</code> (la dernière release).</li>
 <li>
-<strong>Pendant le dev</strong> : <code>DESCRIPTION</code> reste <code>X.Y.Z.9000</code>.</li>
+<strong>Pendant le dev</strong> : <code>DESCRIPTION</code> reste <code>X.Y.Z.9000</code> ; jamais <code>.9001</code>, <code>.9002</code>, etc. : le suffixe <code>.9000</code> est réservé au développement (règle de Pascal du 2026-12-05, commune à tous les projets).</li>
 <li>
 <strong>Release suivante</strong> : poser une version stable <code>X.Y.(Z+1)</code> (ou <code>X.(Y+1).0</code>, etc.) dans <code>DESCRIPTION</code> <strong>et</strong> <code>NEWS.md</code> <strong>et</strong> <code>CITATION.cff</code>, merger.</li>
 </ul><p><code>release.yml</code> <strong>ignore</strong> les versions <code>.9000+</code> (gate « stable only ») et le garde-fou <code>version-consistency</code> <strong>saute</strong> en cycle dev. Un push de cycle dev ne déclenche donc ni release ni échec CI.</p>

@@ -140,7 +140,10 @@ Entre deux releases, `DESCRIPTION` porte une version de **dév**
 - **Démarrage du cycle dev** : bumper `DESCRIPTION` → `X.Y.Z.9000`.
   `NEWS.md` et `CITATION.cff` **restent** sur `X.Y.Z` (la dernière
   release).
-- **Pendant le dev** : `DESCRIPTION` reste `X.Y.Z.9000`.
+- **Pendant le dev** : `DESCRIPTION` reste `X.Y.Z.9000` ; jamais
+  `.9001`, `.9002`, etc. : le suffixe `.9000` est réservé au
+  développement (règle de Pascal du 2026-12-05, commune à tous les
+  projets).
 - **Release suivante** : poser une version stable `X.Y.(Z+1)` (ou
   `X.(Y+1).0`, etc.) dans `DESCRIPTION` **et** `NEWS.md` **et**
   `CITATION.cff`, merger.
