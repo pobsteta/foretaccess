@@ -22,7 +22,10 @@ length), \code{cible} (target label, default \code{"temporaire"}) and optional \
 \value{
 A \code{foretaccess_desserte_typee} object: \code{troncons} (\code{sf} with a \code{type}
 column), \code{noeuds}, \code{sources} (if any), \code{recap} (length per type) and the
-recall of \code{seuils_flux}.
+recall of \code{seuils_flux}. A tronçon whose flux is \code{NA} is not classed: its
+\code{type} is \code{NA}, a warning gives their number, and \code{recap} gets a last row
+\code{type = "indetermine"} with their total length (no such row when there is
+none). A graph with no tronçon yields an empty \code{recap}.
 }
 \description{
 Ports ForestRoadNetwork's "Road Type Determination": each tronçon is placed in

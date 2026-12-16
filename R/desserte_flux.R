@@ -374,7 +374,10 @@ calculer_flux <- function(graphe, parcelles, volume_champ = "volume",
 #'   (an `sf` of preferential areas).
 #' @return A `foretaccess_desserte_typee` object: `troncons` (`sf` with a `type`
 #'   column), `noeuds`, `sources` (if any), `recap` (length per type) and the
-#'   recall of `seuils_flux`.
+#'   recall of `seuils_flux`. A tronçon whose flux is `NA` is not classed: its
+#'   `type` is `NA`, a warning gives their number, and `recap` gets a last row
+#'   `type = "indetermine"` with their total length (no such row when there is
+#'   none). A graph with no tronçon yields an empty `recap`.
 #' @export
 typer_desserte <- function(graphe, seuils_flux, conversion_temporaire = NULL) {
   checkmate::assert_class(graphe, "foretaccess_reseau_graphe")
@@ -390,15 +393,37 @@ typer_desserte <- function(graphe, seuils_flux, conversion_temporaire = NULL) {
   # Classe = borne la plus haute atteinte (les flux sous la 1re borne -> 1re classe).
   idx <- pmax(1L, findInterval(troncons$flux, seuils_flux))
   troncons$type <- names(seuils_flux)[idx]
+  # Flux NA (volume de parcelle manquant en amont) : pas de classe, jamais
+  # range en tertiaire par defaut ; on le signale.
+  n_na <- sum(is.na(troncons$type))
+  if (n_na > 0L) {
+    cli::cli_warn(c(
+      "{n_na} troncon{?s} sans flux (NA) : non type{?s} (type = NA).",
+      i = "Verifier le champ de volume des parcelles ({.fn calculer_flux})."
+    ))
+  }
 
   # Conversion optionnelle d'une part d'un type en routes temporaires.
   if (!is.null(conversion_temporaire)) {
     troncons <- .typage_conversion(troncons, conversion_temporaire)
   }
 
-  recap <- stats::aggregate(
-    longueur ~ type, data = sf::st_drop_geometry(troncons), FUN = sum
-  )
+  recap <- if (n_na < nrow(troncons)) {
+    stats::aggregate(
+      longueur ~ type, data = sf::st_drop_geometry(troncons), FUN = sum
+    )
+  } else {
+    # Tous non types : aggregate() echoue sur zero ligne.
+    data.frame(type = character(0), longueur = numeric(0))
+  }
+  # Un flux inconnu n'est pas un flux faible : les troncons non types sont comptes
+  # sur une ligne `type = "indetermine"` (comme recapituler()) ajoutee en dernier (absente s'il n'y en a aucun).
+  if (n_na > 0L) {
+    recap <- rbind(recap, data.frame(
+      type = "indetermine",
+      longueur = sum(troncons$longueur[is.na(troncons$type)])
+    ))
+  }
 
   structure(
     list(
@@ -415,7 +440,7 @@ typer_desserte <- function(graphe, seuils_flux, conversion_temporaire = NULL) {
 # Convertit, en priorite dans les zones dediees, une proportion de la longueur
 # d'un type donne en routes temporaires (glouton par longueur decroissante).
 .typage_conversion <- function(troncons, conv) {
-  checkmate::assert_choice(conv$type, unique(troncons$type))
+  checkmate::assert_choice(conv$type, unique(stats::na.omit(troncons$type)))
   checkmate::assert_number(conv$proportion, lower = 0, upper = 1)
   cible <- if (is.null(conv$cible)) "temporaire" else conv$cible
 

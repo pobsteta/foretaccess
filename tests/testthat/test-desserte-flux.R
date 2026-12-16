@@ -250,3 +250,57 @@ test_that("la methode print du reseau type resume sans erreur", {
   expect_no_error(print(ty))
   expect_invisible(print(ty))
 })
+
+# --- Mission 275 : un flux NA n'est jamais classe en silence -------------------
+
+test_that("calculer_flux : un volume NA donne un flux NA en aval, pas un tronc isole", {
+  s <- flux_setup()
+  g0 <- vectoriser_reseau(s$reseau)
+  # Preuve du point 1 : sans volume manquant, aucun NA (troncons isoles = 0).
+  expect_false(anyNA(calculer_flux(g0, s$parcelles, "volume")$troncons$flux))
+  p <- s$parcelles
+  p$volume[2] <- NA_real_
+  g <- calculer_flux(g0, p, "volume")
+  expect_true(anyNA(g$troncons$flux))
+  expect_false(all(is.na(g$troncons$flux)))
+})
+
+test_that("typer_desserte : un flux NA isole n'est pas classe, avertit et est recapitule", {
+  g <- flux_graphe()
+  seuils <- c(tertiaire = 0, secondaire = 300, primaire = 700)
+  ref <- typer_desserte(g, seuils)
+  g$troncons$flux[1] <- NA_real_
+  expect_warning(ty <- typer_desserte(g, seuils), "1 troncon sans flux")
+  expect_true(is.na(ty$troncons$type[1]))
+  expect_equal(ty$troncons$type[-1], ref$troncons$type[-1])
+  expect_false(anyNA(ty$recap$type))
+  expect_equal(ty$recap$type[nrow(ty$recap)], "indetermine")
+  expect_equal(ty$recap$longueur[ty$recap$type == "indetermine"], g$troncons$longueur[1])
+  expect_equal(sum(ty$recap$longueur), sum(ty$troncons$longueur))
+  expect_no_error(suppressWarnings(print(ty)))
+})
+
+test_that("typer_desserte : tous les flux NA -> tout non type, rien en tertiaire", {
+  g <- flux_graphe()
+  g$troncons$flux <- NA_real_
+  expect_warning(ty <- typer_desserte(g, c(tertiaire = 0, secondaire = 300)), "sans flux")
+  expect_true(all(is.na(ty$troncons$type)))
+  expect_equal(nrow(ty$recap), 1L)
+  expect_equal(ty$recap$type, "indetermine")
+  expect_equal(ty$recap$longueur, sum(g$troncons$longueur))
+})
+
+test_that("typer_desserte : aucun NA -> aucun avertissement, recap attendu en dur", {
+  g <- flux_graphe()
+  seuils <- c(tertiaire = 0, secondaire = 300, primaire = 700)
+  expect_no_warning(ty <- typer_desserte(g, seuils))
+  expect_identical(ty$recap$type, c("primaire", "secondaire", "tertiaire"))
+  expect_equal(ty$recap$longueur, c(70, 31.6, 31.6), tolerance = 0.01)
+})
+
+test_that("typer_desserte : graphe sans troncon -> recap vide, pas d'erreur", {
+  g <- flux_graphe()
+  g$troncons <- g$troncons[0, ]
+  expect_no_error(ty <- typer_desserte(g, c(tertiaire = 0)))
+  expect_equal(nrow(ty$recap), 0L)
+})

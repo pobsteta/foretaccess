@@ -1,5 +1,17 @@
 # foretaccess (development version)
 
+## typer_desserte() : un flux NA n'est plus classe en silence
+
+Verifie : `calculer_flux()` ne produit jamais de `NA` par defaut de calcul (troncon
+non relie ou composante isolee = flux 0). Un `NA` n'y entre que par un **volume de
+parcelle manquant**, qui se propage a tout l'aval. `typer_desserte()` laissait alors
+un type `NA` que le recapitulatif ecartait sans rien dire. Desormais le troncon reste
+**non type** (`type = NA`, jamais range en tertiaire), un avertissement `cli` donne
+leur nombre, et `recap` ajoute en dernier une ligne `type = "indetermine"` (meme
+libelle que `recapituler()`) avec leur longueur ; dans `troncons$type` ils restent `NA`.
+Sans `NA`, la sortie est inchangee. Un graphe a 0 troncon rend desormais un `recap`
+vide au lieu d'une erreur.
+
 ## CVAT precalcule : le relief maximal n'est plus un trou
 
 `build_cvat_precomputed()` code desormais le relief valide de **0 a 254** et reserve
