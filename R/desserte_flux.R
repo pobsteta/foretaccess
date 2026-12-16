@@ -376,7 +376,8 @@ calculer_flux <- function(graphe, parcelles, volume_champ = "volume",
 #'   column), `noeuds`, `sources` (if any), `recap` (length per type) and the
 #'   recall of `seuils_flux`. A tronçon whose flux is `NA` is not classed: its
 #'   `type` is `NA`, a warning gives their number, and `recap` gets a last row
-#'   `type = NA` with their total length (no such row when there is none).
+#'   `type = "indetermine"` with their total length (no such row when there is
+#'   none). A graph with no tronçon yields an empty `recap`.
 #' @export
 typer_desserte <- function(graphe, seuils_flux, conversion_temporaire = NULL) {
   checkmate::assert_class(graphe, "foretaccess_reseau_graphe")
@@ -416,10 +417,10 @@ typer_desserte <- function(graphe, seuils_flux, conversion_temporaire = NULL) {
     data.frame(type = character(0), longueur = numeric(0))
   }
   # Un flux inconnu n'est pas un flux faible : les troncons non types sont comptes
-  # sur une ligne `type = NA` ajoutee en dernier (absente s'il n'y en a aucun).
+  # sur une ligne `type = "indetermine"` (comme recapituler()) ajoutee en dernier (absente s'il n'y en a aucun).
   if (n_na > 0L) {
     recap <- rbind(recap, data.frame(
-      type = NA_character_,
+      type = "indetermine",
       longueur = sum(troncons$longueur[is.na(troncons$type)])
     ))
   }
@@ -473,8 +474,7 @@ print.foretaccess_desserte_typee <- function(x, ...) {
   cli::cli_h1("Reseau de desserte type")
   cli::cli_text("Troncons : {nrow(x$troncons)}")
   for (i in seq_len(nrow(x$recap))) {
-    lib <- if (is.na(x$recap$type[i])) "non type" else x$recap$type[i]
-    cli::cli_text("  {lib} : {round(x$recap$longueur[i], 1)} m")
+    cli::cli_text("  {x$recap$type[i]} : {round(x$recap$longueur[i], 1)} m")
   }
   invisible(x)
 }

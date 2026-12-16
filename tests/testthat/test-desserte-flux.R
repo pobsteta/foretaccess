@@ -273,8 +273,9 @@ test_that("typer_desserte : un flux NA isole n'est pas classe, avertit et est re
   expect_warning(ty <- typer_desserte(g, seuils), "1 troncon sans flux")
   expect_true(is.na(ty$troncons$type[1]))
   expect_equal(ty$troncons$type[-1], ref$troncons$type[-1])
-  expect_true(anyNA(ty$recap$type))
-  expect_equal(ty$recap$longueur[is.na(ty$recap$type)], g$troncons$longueur[1])
+  expect_false(anyNA(ty$recap$type))
+  expect_equal(ty$recap$type[nrow(ty$recap)], "indetermine")
+  expect_equal(ty$recap$longueur[ty$recap$type == "indetermine"], g$troncons$longueur[1])
   expect_equal(sum(ty$recap$longueur), sum(ty$troncons$longueur))
   expect_no_error(suppressWarnings(print(ty)))
 })
@@ -285,17 +286,21 @@ test_that("typer_desserte : tous les flux NA -> tout non type, rien en tertiaire
   expect_warning(ty <- typer_desserte(g, c(tertiaire = 0, secondaire = 300)), "sans flux")
   expect_true(all(is.na(ty$troncons$type)))
   expect_equal(nrow(ty$recap), 1L)
-  expect_true(is.na(ty$recap$type))
+  expect_equal(ty$recap$type, "indetermine")
   expect_equal(ty$recap$longueur, sum(g$troncons$longueur))
 })
 
-test_that("typer_desserte : aucun NA -> aucun avertissement, recap sans ligne NA", {
+test_that("typer_desserte : aucun NA -> aucun avertissement, recap attendu en dur", {
   g <- flux_graphe()
   seuils <- c(tertiaire = 0, secondaire = 300, primaire = 700)
   expect_no_warning(ty <- typer_desserte(g, seuils))
-  expect_false(anyNA(ty$recap$type))
-  attendu <- stats::aggregate(
-    longueur ~ type, data = sf::st_drop_geometry(ty$troncons), FUN = sum
-  )
-  expect_identical(ty$recap, attendu)
+  expect_identical(ty$recap$type, c("primaire", "secondaire", "tertiaire"))
+  expect_equal(ty$recap$longueur, c(70, 31.6, 31.6), tolerance = 0.01)
+})
+
+test_that("typer_desserte : graphe sans troncon -> recap vide, pas d'erreur", {
+  g <- flux_graphe()
+  g$troncons <- g$troncons[0, ]
+  expect_no_error(ty <- typer_desserte(g, c(tertiaire = 0)))
+  expect_equal(nrow(ty$recap), 0L)
 })

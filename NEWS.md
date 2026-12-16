@@ -7,8 +7,10 @@ non relie ou composante isolee = flux 0). Un `NA` n'y entre que par un **volume 
 parcelle manquant**, qui se propage a tout l'aval. `typer_desserte()` laissait alors
 un type `NA` que le recapitulatif ecartait sans rien dire. Desormais le troncon reste
 **non type** (`type = NA`, jamais range en tertiaire), un avertissement `cli` donne
-leur nombre, et `recap` ajoute en dernier une ligne `type = NA` avec leur longueur
-(affichee « non type » par `print()`). Sans `NA`, la sortie est inchangee.
+leur nombre, et `recap` ajoute en dernier une ligne `type = "indetermine"` (meme
+libelle que `recapituler()`) avec leur longueur ; dans `troncons$type` ils restent `NA`.
+Sans `NA`, la sortie est inchangee. Un graphe a 0 troncon rend desormais un `recap`
+vide au lieu d'une erreur.
 
 ## CVAT precalcule : le relief maximal n'est plus un trou
 
