@@ -37,4 +37,7 @@ typer_desserte(graphe, seuils_flux, conversion_temporaire = NULL)
 
 A `foretaccess_desserte_typee` object: `troncons` (`sf` with a `type`
 column), `noeuds`, `sources` (if any), `recap` (length per type) and the
-recall of `seuils_flux`.
+recall of `seuils_flux`. A tronçon whose flux is `NA` is not classed:
+its `type` is `NA`, a warning gives their number, and `recap` gets a
+last row `type = "indetermine"` with their total length (no such row
+when there is none). A graph with no tronçon yields an empty `recap`.

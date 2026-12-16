@@ -86,7 +86,10 @@ length), <code>cible</code> (target label, default <code>"temporaire"</code>) an
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>foretaccess_desserte_typee</code> object: <code>troncons</code> (<code>sf</code> with a <code>type</code>
 column), <code>noeuds</code>, <code>sources</code> (if any), <code>recap</code> (length per type) and the
-recall of <code>seuils_flux</code>.</p>
+recall of <code>seuils_flux</code>. A tronçon whose flux is <code>NA</code> is not classed: its
+<code>type</code> is <code>NA</code>, a warning gives their number, and <code>recap</code> gets a last row
+<code>type = "indetermine"</code> with their total length (no such row when there is
+none). A graph with no tronçon yields an empty <code>recap</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
