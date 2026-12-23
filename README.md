@@ -7,7 +7,7 @@
 [![codecov](https://codecov.io/gh/pobsteta/foretaccess/graph/badge.svg)](https://codecov.io/gh/pobsteta/foretaccess)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?logo=gnu)](https://www.gnu.org/licenses/gpl-3.0)
-![Méthode](https://img.shields.io/badge/m%C3%A9thode-Imp%C3%A9ratrice-8d6e63)
+[![Méthode](https://img.shields.io/badge/m%C3%A9thode-Imp%C3%A9ratrice-8d6e63)](https://pobsteta.github.io/methode-imperatrice/)
 <!-- badges: end -->
 
 Cartographie automatique de l'**accessibilité des forêts** selon le mode d'exploitation
