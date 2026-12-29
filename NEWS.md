@@ -1,5 +1,11 @@
 # foretaccess 2.6.4 (2026-12-29)
 
+> **Numérotation.** Après la 2.6.4, les versions sont calendaires (`AAAA.M.N`,
+> comme `nemeton`) ; `DESCRIPTION` reste `2.6.4.9000` jusqu'à la première.
+> `2026.x` est supérieur à `2.6.4` : les exigences `foretaccess (>= 2.6.4)` restent
+> satisfaites. Les anciens tags sont conservés ; chacun porte le numéro de son
+> `DESCRIPTION`, sauf `v0.0.1`, antérieur au paquet (pas de `DESCRIPTION`).
+
 Version **corrective** : un tronçon sans volume connu est annoncé au lieu de
 disparaître du typage, et le relief le plus clair du CVAT n'est plus un trou.
 

@@ -38,3 +38,10 @@ projet (`CLAUDE.md` : `DESCRIPTION`/`NEWS.md`/`CITATION.cff`, tag & release auto
 - **`pyproject.toml` + maturin** (brief) : sans objet (stack R).
 - **Vendorer un binaire Rust pré-compilé** : écarté pour la v1 (build source = reproductible,
   portable) ; réévaluable pour la distribution binaire ultérieure.
+
+## Amendement du 2026-12-29 (mission 396)
+
+Remplace la description de `release.yml` ci-dessus : numéros calendaires
+`AAAA.M.N` (au lieu de semver `X.Y.Z`), release déclenchée seulement après un
+`R-CMD-check` vert sur `main`, décision dans `.github/scripts/version-release.sh`.
+`DESCRIPTION` reste `2.6.4.9000` jusqu'à la première version calendaire.

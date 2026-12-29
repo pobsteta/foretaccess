@@ -125,19 +125,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Cohérence DESCRIPTION / NEWS / CITATION (versions stables seulement)
-        shell: bash
-        run: |
-          VER=$(grep '^Version:' DESCRIPTION | sed 's/^Version:[[:space:]]*//')
-          # Version de dev (X.Y.Z.9000, 4 composantes) -> contrôle sauté.
-          if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "Version de dev ($VER) — contrôle de cohérence sauté."
-            exit 0
-          fi
-          NEWS=$(grep -oE '^# foretaccess [0-9]+\.[0-9]+\.[0-9]+' NEWS.md | head -1 | awk '{print $3}')
-          CIT=$(grep -E '^version:' CITATION.cff | head -1 | sed 's/^version:[[:space:]]*//' | tr -d '"' | tr -d "'" | xargs)
-          if [ "$VER" != "$NEWS" ] || [ "$VER" != "$CIT" ]; then
-            echo "Incohérence: DESCRIPTION=$VER NEWS=$NEWS CITATION=$CIT"
-            exit 1
-          fi
-          echo "Versions cohérentes: $VER"
+      - name: Tests du script de version
+        run: sh .github/scripts/test-version-release.sh
+      # Échoue sur un numéro mal formé, ou une version stable différente de NEWS.md / CITATION.cff.
+      - name: Cohérence DESCRIPTION / NEWS / CITATION
+        run: sh .github/scripts/version-release.sh
