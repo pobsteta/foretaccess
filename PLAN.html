@@ -366,6 +366,13 @@
 <div class="section level2">
 <h2 id="journal">Journal<a class="anchor" aria-label="anchor" href="#journal"></a></h2>
 <div class="section level3">
+<h3 id="id_2026-12-29--mission-396--versions-comme-nemeton">2026-12-29 — Mission 396 : versions comme nemeton<a class="anchor" aria-label="anchor" href="#id_2026-12-29--mission-396--versions-comme-nemeton"></a></h3>
+<ul><li>Numéros <code>AAAA.M.N</code> à la prochaine publication ; <code>DESCRIPTION</code> reste <code>2.6.4.9000</code>.</li>
+<li>
+<code>release.yml</code> attend un <code>R-CMD-check</code> vert sur <code>main</code> ; aucune publication à la fusion.</li>
+<li>Choix prudents : pas de contrôle automatique de la suite des <code>N</code> ; pas de reconstruction avant le tag (R CMD check a déjà construit ce commit) ; en transition, seul <code>2.6.4.9000</code> reste admis, une version stable classique est refusée.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="id_2026-12-29--v264--flux-na-annoncé-cvat-sans-trou">2026-12-29 — <code>v2.6.4</code> : flux NA annoncé, CVAT sans trou<a class="anchor" aria-label="anchor" href="#id_2026-12-29--v264--flux-na-annonc%C3%A9-cvat-sans-trou"></a></h3>
 <p>Release corrective demandée par Pascal : publie les missions 275 (<code><a href="reference/typer_desserte.html">typer_desserte()</a></code>, ligne « indetermine » du récapitulatif) et le CVAT codé de 0 à 254, déjà dans <code>main</code>. <code>nemetonshiny</code> l’attend pour afficher cette ligne. Aucun code changé ici.</p>
 </div>

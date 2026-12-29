@@ -105,49 +105,28 @@
 </div>
 <div class="section level1">
 <h1 id="consignes-de-commit">Consignes de commit<a class="anchor" aria-label="anchor" href="#consignes-de-commit"></a></h1>
-<p>Format <strong>Conventional Commits</strong> (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, <code>chore:</code>, <code>refactor:</code>, <code>test:</code>, <code>BREAKING CHANGE:</code>). Le type détermine le bump semver (feat → minor, fix → patch, BREAKING CHANGE → major).</p>
+<p>Format <strong>Conventional Commits</strong> (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, <code>chore:</code>, <code>refactor:</code>, <code>test:</code>, <code>BREAKING CHANGE:</code>). Le type ne détermine pas le numéro de version (voir Consignes de release).</p>
 <p>Chaque commit doit se terminer par la ligne de co-auteur Claude quand le changement a été produit en session Claude Code.</p>
 </div>
 <div class="section level1">
 <h1 id="consignes-de-release">Consignes de release<a class="anchor" aria-label="anchor" href="#consignes-de-release"></a></h1>
-<blockquote>
-<p>Ces règles s’appliquent dès que le squelette de package R existe (<code>DESCRIPTION</code>, <code>NEWS.md</code>, <code>CITATION.cff</code>). Tant qu’on est en pur amorçage (docs seulement), un simple commit <code>docs:</code>/<code>chore:</code> suffit, sans bump.</p>
-</blockquote>
-<p><strong>Le tag et la release GitHub sont AUTOMATISÉS</strong> par <code>.github/workflows/release.yml</code> : au push sur <code>main</code>, il lit <code>Version:</code> dans <code>DESCRIPTION</code> et, si c’est une version <strong>stable <code>X.Y.Z</code></strong> dont le tag <code>vX.Y.Z</code> n’existe pas encore, crée le tag annoté + la release GitHub (<code>--generate-notes</code>). <strong>Ne pas faire <code>git tag</code> / <code>git push origin vX.Y.Z</code> / <code>gh release create</code> à la main.</strong></p>
-<p>À chaque push qui modifie le code fonctionnel (hors doc pure, hors CI), Claude doit :</p>
-<ol style="list-style-type: decimal"><li><p>Déterminer le type de changement selon Conventional Commits → bump semver correspondant (minor / patch / major).</p></li>
+<p>Même règle que <code>nemeton</code>.</p>
+<p>À chaque push qui modifie le code fonctionnel (hors doc pure, hors CI), mettre à jour <code>PLAN.md</code> (journal daté ; table d’avancement si l’état change). Source unique de vérité du walking skeleton.</p>
+<ol style="list-style-type: decimal"><li>Numéro <strong><code>AAAA.M.N</code></strong> : mois sans zéro, <code>N</code> repart à 1 chaque mois (dernier tag du mois + 1).</li>
 <li>
-<p>Mettre à jour la version, de façon <strong>cohérente</strong> dans les trois fichiers (un job CI <code>version-consistency</code> échoue sinon) :</p>
-<ul><li>
-<code>DESCRIPTION</code> (champ <code>Version</code>) → la version stable <code>X.Y.Z</code> de la release ;</li>
+<strong>Une seule source de vérité</strong> : le champ <code>Version</code> de <code>DESCRIPTION</code>. La version du commit tagué est la même que le tag (<code>vAAAA.M.N</code>).</li>
+<li>Entre deux versions, <code>DESCRIPTION</code> porte <strong><code>AAAA.M.N.9000</code></strong> (<code>N</code> = dernière version publiée), jamais <code>.9001</code>. <code>NEWS.md</code> et <code>CITATION.cff</code> restent sur la dernière release. <strong>Transition</strong> : <code>DESCRIPTION</code> reste <code>2.6.4.9000</code> jusqu’à la première version calendaire.</li>
 <li>
-<code>NEWS.md</code> (entrée datée <code># foretaccess X.Y.Z (YYYY-MM-DD)</code>) ;</li>
-<li>
-<code>CITATION.cff</code> (<code>version:</code> + <code>date-released:</code>).</li>
-</ul></li>
-<li><p>Si <code>CHANGELOG.md</code> existe, ajouter la section <code>[X.Y.Z] - YYYY-MM-DD</code> (Added / Changed / Fixed / Removed).</p></li>
-<li><p>Mettre à jour <code>PLAN.md</code> (journal daté ; table d’avancement si l’état change). Source unique de vérité du walking skeleton. Ne jamais clore un chantier sans release correspondante.</p></li>
-<li><p>Ouvrir une PR vers <code>main</code> et la merger → <code>release.yml</code> pose le tag + la release. Rien d’autre à faire : le badge version du README est dynamique (<code>img.shields.io/github/v/release</code>) et se met à jour seul.</p></li>
-<li><p><strong>Repasser en cycle dev</strong> : juste après la release, bumper <code>DESCRIPTION</code> en version de dev <code>X.Y.Z.9000</code> (cf. <em>Cycle de développement</em> ci-dessous).</p></li>
+<strong>Une fusion ne publie rien</strong> tant que la version porte <code>.9000</code>. La publication est décidée par Pascal : ne pas poser de version stable sans sa demande.</li>
+<li>La CI (<code>version-consistency</code>) échoue si une version stable diffère de l’entrée en tête de <code>NEWS.md</code> ou de <code>CITATION.cff</code>.</li>
 </ol><div class="section level2">
-<h2 id="cycle-de-développement-versions-9000">Cycle de développement (versions <code>.9000</code>)<a class="anchor" aria-label="anchor" href="#cycle-de-d%C3%A9veloppement-versions-9000"></a></h2>
-<p>Entre deux releases, <code>DESCRIPTION</code> porte une version de <strong>dév</strong> <code>X.Y.Z.9000</code> (4 composantes). Convention :</p>
-<ul><li>
-<strong>État publié sur <code>main</code></strong> : <code>DESCRIPTION</code> = <code>X.Y.Z</code> stable, tag <code>vX.Y.Z</code> posé par le CI.</li>
-<li>
-<strong>Démarrage du cycle dev</strong> : bumper <code>DESCRIPTION</code> → <code>X.Y.Z.9000</code>. <code>NEWS.md</code> et <code>CITATION.cff</code> <strong>restent</strong> sur <code>X.Y.Z</code> (la dernière release).</li>
-<li>
-<strong>Pendant le dev</strong> : <code>DESCRIPTION</code> reste <code>X.Y.Z.9000</code> ; jamais <code>.9001</code>, <code>.9002</code>, etc. : le suffixe <code>.9000</code> est réservé au développement (règle de Pascal du 2026-12-05, commune à tous les projets).</li>
-<li>
-<strong>Release suivante</strong> : poser une version stable <code>X.Y.(Z+1)</code> (ou <code>X.(Y+1).0</code>, etc.) dans <code>DESCRIPTION</code> <strong>et</strong> <code>NEWS.md</code> <strong>et</strong> <code>CITATION.cff</code>, merger.</li>
-</ul><p><code>release.yml</code> <strong>ignore</strong> les versions <code>.9000+</code> (gate « stable only ») et le garde-fou <code>version-consistency</code> <strong>saute</strong> en cycle dev. Un push de cycle dev ne déclenche donc ni release ni échec CI.</p>
+<h2 id="publier">Publier<a class="anchor" aria-label="anchor" href="#publier"></a></h2>
+<ol style="list-style-type: decimal"><li>PR qui pose <code>AAAA.M.N</code> dans <code>DESCRIPTION</code>, l’entrée <code># foretaccess AAAA.M.N (YYYY-MM-DD)</code> en tête de <code>NEWS.md</code>, <code>version:</code> et <code>date-released:</code> dans <code>CITATION.cff</code> ; mettre à jour <code>PLAN.md</code>.</li>
+<li>La fusionner : <code>release.yml</code> pose le tag et la release <strong>après un R-CMD-check vert sur <code>main</code></strong>, une seule fois. <strong>Ne pas faire <code>git tag</code> / <code>gh release create</code> à la main.</strong>
+</li>
+<li>PR suivante : <code>DESCRIPTION</code> → <code>AAAA.M.N.9000</code>.</li>
+</ol><p>La décision est prise par <code>.github/scripts/version-release.sh</code> (testé par <code>test-version-release.sh</code>).</p>
 </div>
-<div class="section level2">
-<h2 id="règles-de-cohérence">Règles de cohérence<a class="anchor" aria-label="anchor" href="#r%C3%A8gles-de-coh%C3%A9rence"></a></h2>
-<ul><li>Pour une version <strong>stable</strong>, <code>DESCRIPTION</code> = tête de <code>NEWS.md</code> = <code>CITATION.cff</code> (vérifié en CI par <code>version-consistency</code>). Tag et release sont ensuite posés automatiquement, donc identiques par construction.</li>
-<li>Vérifier que la doc (pkgdown) est à jour — elle rend le README (badge dynamique) et lit la version de <code>DESCRIPTION</code>.</li>
-<li><strong>Toujours demander confirmation avant un bump majeur.</strong></li>
-</ul></div>
 <div class="section level2">
 <h2 id="règles-strictes">Règles strictes<a class="anchor" aria-label="anchor" href="#r%C3%A8gles-strictes"></a></h2>
 <ol style="list-style-type: decimal"><li>La logique métier (accessibilité, moteurs terrestres, mécanique câble) vit dans le package <code>foretaccess</code> (R + crate Rust), jamais dans un dépôt frère.</li>
