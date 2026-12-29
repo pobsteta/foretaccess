@@ -481,6 +481,12 @@ diverge donc systématiquement ; ni lui ni `leastcostpath` ne renvoient l'alloca
 
 ## Journal
 
+### 2026-12-29 — `v2.6.4` : flux NA annoncé, CVAT sans trou
+
+Release corrective demandée par Pascal : publie les missions 275 (`typer_desserte()`,
+ligne « indetermine » du récapitulatif) et le CVAT codé de 0 à 254, déjà dans `main`.
+`nemetonshiny` l'attend pour afficher cette ligne. Aucun code changé ici.
+
 ### 2026-11-25 — Mission 053 : CVAT précalculé, relief 0..254 et nodata 255 distinct
 
 Brief de relecture (nemeton #699) : `build_cvat_precomputed()` écrivait le CVAT avec

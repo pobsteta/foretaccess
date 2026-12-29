@@ -1,4 +1,7 @@
-# foretaccess (development version)
+# foretaccess 2.6.4 (2026-12-29)
+
+Version **corrective** : un tronçon sans volume connu est annoncé au lieu de
+disparaître du typage, et le relief le plus clair du CVAT n'est plus un trou.
 
 ## typer_desserte() : un flux NA n'est plus classe en silence
 
