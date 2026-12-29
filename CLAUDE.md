@@ -79,70 +79,35 @@ changement a été produit en session Claude Code.
 
 # Consignes de release
 
-> Ces règles s'appliquent dès que le squelette de package R existe
-> (`DESCRIPTION`, `NEWS.md`, `CITATION.cff`). Tant qu'on est en pur amorçage
-> (docs seulement), un simple commit `docs:`/`chore:` suffit, sans bump.
+Même règle que `nemeton`.
 
-**Le tag et la release GitHub sont AUTOMATISÉS** par
-`.github/workflows/release.yml` : au push sur `main`, il lit `Version:` dans
-`DESCRIPTION` et, si c'est une version **stable `X.Y.Z`** dont le tag `vX.Y.Z`
-n'existe pas encore, crée le tag annoté + la release GitHub (`--generate-notes`).
-**Ne pas faire `git tag` / `git push origin vX.Y.Z` / `gh release create` à la
-main.**
+1. Numéro **`AAAA.M.N`** : mois sans zéro, `N` repart à 1 chaque mois (dernier tag
+   du mois + 1).
+2. **Une seule source de vérité** : le champ `Version` de `DESCRIPTION`. La version
+   du commit tagué est la même que le tag (`vAAAA.M.N`).
+3. Entre deux versions, `DESCRIPTION` porte **`AAAA.M.N.9000`** (`N` = dernière
+   version publiée), jamais `.9001`. `NEWS.md` et `CITATION.cff` restent sur la
+   dernière release. **Transition** : `DESCRIPTION` reste `2.6.4.9000` jusqu'à la
+   première version calendaire.
+4. **Une fusion ne publie rien** tant que la version porte `.9000`. La publication
+   est décidée par Pascal : ne pas poser de version stable sans sa demande.
+5. La CI (`version-consistency`) échoue si une version stable diffère de l'entrée
+   en tête de `NEWS.md` ou de `CITATION.cff`.
 
-À chaque push qui modifie le code fonctionnel (hors doc pure, hors CI), Claude
-doit :
+## Publier
 
-1. Déterminer le type de changement selon Conventional Commits → bump semver
-   correspondant (minor / patch / major).
+1. PR qui pose `AAAA.M.N` dans `DESCRIPTION`, l'entrée
+   `# foretaccess AAAA.M.N (YYYY-MM-DD)` en tête de `NEWS.md`, `version:` et
+   `date-released:` dans `CITATION.cff` ; mettre à jour `PLAN.md`.
+2. La fusionner : `release.yml` pose le tag et la release **après un R-CMD-check
+   vert sur `main`**, une seule fois. **Ne pas faire `git tag` /
+   `gh release create` à la main.**
+3. PR suivante : `DESCRIPTION` → `AAAA.M.N.9000`.
 
-2. Mettre à jour la version, de façon **cohérente** dans les trois fichiers
-   (un job CI `version-consistency` échoue sinon) :
-   - `DESCRIPTION` (champ `Version`) → la version stable `X.Y.Z` de la release ;
-   - `NEWS.md` (entrée datée `# foretaccess X.Y.Z (YYYY-MM-DD)`) ;
-   - `CITATION.cff` (`version:` + `date-released:`).
+La décision est prise par `.github/scripts/version-release.sh` (testé par
+`test-version-release.sh`).
 
-3. Si `CHANGELOG.md` existe, ajouter la section `[X.Y.Z] - YYYY-MM-DD`
-   (Added / Changed / Fixed / Removed).
-
-4. Mettre à jour `PLAN.md` (journal daté ; table d'avancement si l'état change).
-   Source unique de vérité du walking skeleton. Ne jamais clore un chantier sans
-   release correspondante.
-
-5. Ouvrir une PR vers `main` et la merger → `release.yml` pose le tag + la
-   release. Rien d'autre à faire : le badge version du README est dynamique
-   (`img.shields.io/github/v/release`) et se met à jour seul.
-
-6. **Repasser en cycle dev** : juste après la release, bumper `DESCRIPTION` en
-   version de dev `X.Y.Z.9000` (cf. *Cycle de développement* ci-dessous).
-
-## Cycle de développement (versions `.9000`)
-
-Entre deux releases, `DESCRIPTION` porte une version de **dév** `X.Y.Z.9000`
-(4 composantes). Convention :
-
-- **État publié sur `main`** : `DESCRIPTION` = `X.Y.Z` stable, tag `vX.Y.Z` posé
-  par le CI.
-- **Démarrage du cycle dev** : bumper `DESCRIPTION` → `X.Y.Z.9000`. `NEWS.md` et
-  `CITATION.cff` **restent** sur `X.Y.Z` (la dernière release).
-- **Pendant le dev** : `DESCRIPTION` reste `X.Y.Z.9000` ; jamais `.9001`, `.9002`, etc. : le suffixe `.9000` est réservé au développement (règle de Pascal du 2026-12-05, commune à tous les projets).
-- **Release suivante** : poser une version stable `X.Y.(Z+1)` (ou `X.(Y+1).0`,
-  etc.) dans `DESCRIPTION` **et** `NEWS.md` **et** `CITATION.cff`, merger.
-
-`release.yml` **ignore** les versions `.9000+` (gate « stable only ») et le
-garde-fou `version-consistency` **saute** en cycle dev. Un push de cycle dev ne
-déclenche donc ni release ni échec CI.
-
-## Règles de cohérence
-
-- Pour une version **stable**, `DESCRIPTION` = tête de `NEWS.md` =
-  `CITATION.cff` (vérifié en CI par `version-consistency`). Tag et release sont
-  ensuite posés automatiquement, donc identiques par construction.
-- Vérifier que la doc (pkgdown) est à jour — elle rend le README (badge
-  dynamique) et lit la version de `DESCRIPTION`.
-- **Toujours demander confirmation avant un bump majeur.**
-
-## Règles strictes
+# Règles strictes
 
 1. La logique métier (accessibilité, moteurs terrestres, mécanique câble) vit
    dans le package `foretaccess` (R + crate Rust), jamais dans un dépôt frère.

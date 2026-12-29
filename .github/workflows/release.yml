@@ -1,49 +1,54 @@
-# Release automatisée (CLAUDE.md, ADR-007).
-# Au push sur main, lit Version dans DESCRIPTION. Si c'est une version STABLE
-# X.Y.Z (pas .9000) dont le tag vX.Y.Z n'existe pas encore, pose le tag annoté
-# et crée la release GitHub (--generate-notes). Les versions de dev sont ignorées.
+# Release automatisée (CLAUDE.md « Consignes de release », ADR-007).
+# Ne part qu'APRÈS un R-CMD-check VERT d'un push sur main. La décision (version
+# stable AAAA.M.N, journal à jour, tag absent) est prise par
+# .github/scripts/version-release.sh. En .9000, rien n'est publié.
+# NB : un workflow_run ne s'exécute que si ce fichier est sur la branche par défaut (main).
 on:
-  push:
+  workflow_run:
+    workflows: [R-CMD-check]
+    types: [completed]
     branches: [main]
-    paths: [DESCRIPTION]
 
 name: release
 
 permissions:
   contents: write
 
+# Un groupe par commit : une release en attente n'est jamais remplacée par la suivante.
+concurrency:
+  group: release-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     steps:
+      # Exactement le commit que la CI a testé (R CMD check l'a déjà construit).
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
-      - name: Déterminer la version
-        id: ver
-        run: |
-          VER=$(grep '^Version:' DESCRIPTION | sed 's/^Version:[[:space:]]*//')
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-          if echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "stable=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "stable=false" >> "$GITHUB_OUTPUT"
-            echo "Version de dev ($VER) — pas de release."
-          fi
-
-      - name: Créer le tag + la release
-        if: steps.ver.outputs.stable == 'true'
+      - name: Publier si la version le demande
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v${{ steps.ver.outputs.version }}"
-          if git rev-parse "$TAG" >/dev/null 2>&1 || gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Le tag $TAG existe déjà — rien à faire."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "$TAG"
-          git push origin "$TAG"
-          gh release create "$TAG" --title "$TAG" --generate-notes
+          VER=$(sed -n 's/^Version:[[:space:]]*//p' DESCRIPTION)
+          if gh release view "v$VER" >/dev/null 2>&1; then export RELEASE_EXISTE=oui; else export RELEASE_EXISTE=non; fi
+          RES=$(sh .github/scripts/version-release.sh) || { echo "$RES"; exit 1; }
+          echo "$RES" | tee -a "$GITHUB_STEP_SUMMARY"
+          TAG=${RES#*: }
+          case "$RES" in
+            "publier: "*)
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git tag -a "$TAG" -m "$TAG"
+              git push origin "refs/tags/$TAG" ;;
+            "release-seule: "*) ;;
+            *) exit 0 ;;
+          esac
+          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
