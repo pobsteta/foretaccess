@@ -481,6 +481,14 @@ diverge donc systématiquement ; ni lui ni `leastcostpath` ne renvoient l'alloca
 
 ## Journal
 
+### 2026-12-29 — Mission 396 : versions comme nemeton
+
+- Numéros `AAAA.M.N` à la prochaine publication ; `DESCRIPTION` reste `2.6.4.9000`.
+- `release.yml` attend un `R-CMD-check` vert sur `main` ; aucune publication à la fusion.
+- Choix prudents : pas de contrôle automatique de la suite des `N` ; pas de
+  reconstruction avant le tag (R CMD check a déjà construit ce commit) ; en transition,
+  seul `2.6.4.9000` reste admis, une version stable classique est refusée.
+
 ### 2026-12-29 — `v2.6.4` : flux NA annoncé, CVAT sans trou
 
 Release corrective demandée par Pascal : publie les missions 275 (`typer_desserte()`,
@@ -2824,11 +2832,3 @@ n'aurait fait baisser que le premier ; que le second baisse aussi dit que la pas
   - **Portage Rust de l'orchestration livré en `v0.12.0`** (`cable_scan`, `rayon`, non-régression
     bit-pour-bit, ~5×). Restent en extension (spec §11) : placement multi-supports (oracle réel),
     pêchage latéral `distance_laterale_max_m`.
-
-## Journal — 2026-12-29, mission 396 (versions comme nemeton)
-
-- Numéros `AAAA.M.N` à la prochaine publication ; `DESCRIPTION` reste `2.6.4.9000`.
-- `release.yml` attend un `R-CMD-check` vert sur `main` ; aucune publication à la fusion.
-- Choix prudents : pas de contrôle automatique de la suite des `N` ; pas de
-  reconstruction avant le tag (R CMD check a déjà construit ce commit) ; en transition,
-  l'ancien `.9000` classique reste admis, une version stable classique est refusée.

@@ -71,8 +71,8 @@ Rscript -e 'cat(covr::percent_coverage(covr::package_coverage(quiet=TRUE)))'
 # Consignes de commit
 
 Format **Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`,
-`refactor:`, `test:`, `BREAKING CHANGE:`). Le type détermine le bump semver
-(feat → minor, fix → patch, BREAKING CHANGE → major).
+`refactor:`, `test:`, `BREAKING CHANGE:`). Le type ne détermine pas le numéro de version
+(voir Consignes de release).
 
 Chaque commit doit se terminer par la ligne de co-auteur Claude quand le
 changement a été produit en session Claude Code.
@@ -80,6 +80,10 @@ changement a été produit en session Claude Code.
 # Consignes de release
 
 Même règle que `nemeton`.
+
+À chaque push qui modifie le code fonctionnel (hors doc pure, hors CI), mettre à
+jour `PLAN.md` (journal daté ; table d'avancement si l'état change). Source unique
+de vérité du walking skeleton.
 
 1. Numéro **`AAAA.M.N`** : mois sans zéro, `N` repart à 1 chaque mois (dernier tag
    du mois + 1).
@@ -107,7 +111,7 @@ Même règle que `nemeton`.
 La décision est prise par `.github/scripts/version-release.sh` (testé par
 `test-version-release.sh`).
 
-# Règles strictes
+## Règles strictes
 
 1. La logique métier (accessibilité, moteurs terrestres, mécanique câble) vit
    dans le package `foretaccess` (R + crate Rust), jamais dans un dépôt frère.

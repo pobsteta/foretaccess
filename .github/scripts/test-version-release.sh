@@ -23,6 +23,9 @@ depot 2027.1.1;               attendu "stable"                    0 "publier: v2
 depot 2027.12.10;             attendu "mois à deux chiffres"      0 "publier: v2027.12.10"
 depot 2027.1.1.9000 2027.1.1; attendu "9000"                      0 "rien:*"
 depot 2.6.4.9000 2.6.4;       attendu "9000 classique (transition)" 0 "rien:*"
+depot 2.6.5.9000 2.6.4;       attendu "autre 9000 classique"      1 "erreur:*"
+depot 2027.01.1.9000 2027.1.1; attendu "9000, mois avec zéro"     1 "erreur:*"
+depot 2027.1.0.9000 2027.1.1; attendu "9000, N nul"               1 "erreur:*"
 depot 2027.1.1.9001 2027.1.1; attendu "9001"                      1 "erreur:*"
 depot 2027.01.1;              attendu "mois avec zéro"            1 "erreur:*"
 depot 2.6.5;                  attendu "stable non calendaire"     1 "erreur:*"
@@ -32,5 +35,6 @@ depot 2027.1.1; g tag -a v2027.1.1 -m t
 attendu "tag et release existants" 0 "rien:*" oui
 attendu "tag sans release, même commit" 0 "release-seule: v2027.1.1" non
 g commit -qm b --allow-empty
-attendu "tag existant sur un autre commit" 0 "rien:*" non
+attendu "tag sur un autre commit, release présente" 0 "rien:*" oui
+attendu "tag sur un autre commit, sans release" 0 "::warning::*rien:*" non
 [ "$echecs" = 0 ] || { echo "$echecs échec(s)"; exit 1; }
