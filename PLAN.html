@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">foretaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.3.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -365,6 +365,10 @@
 </div>
 <div class="section level2">
 <h2 id="journal">Journal<a class="anchor" aria-label="anchor" href="#journal"></a></h2>
+<div class="section level3">
+<h3 id="id_2026-12-29--v264--flux-na-annoncé-cvat-sans-trou">2026-12-29 — <code>v2.6.4</code> : flux NA annoncé, CVAT sans trou<a class="anchor" aria-label="anchor" href="#id_2026-12-29--v264--flux-na-annonc%C3%A9-cvat-sans-trou"></a></h3>
+<p>Release corrective demandée par Pascal : publie les missions 275 (<code><a href="reference/typer_desserte.html">typer_desserte()</a></code>, ligne « indetermine » du récapitulatif) et le CVAT codé de 0 à 254, déjà dans <code>main</code>. <code>nemetonshiny</code> l’attend pour afficher cette ligne. Aucun code changé ici.</p>
+</div>
 <div class="section level3">
 <h3 id="id_2026-11-25--mission-053--cvat-précalculé-relief-0254-et-nodata-255-distinct">2026-11-25 — Mission 053 : CVAT précalculé, relief 0..254 et nodata 255 distinct<a class="anchor" aria-label="anchor" href="#id_2026-11-25--mission-053--cvat-pr%C3%A9calcul%C3%A9-relief-0254-et-nodata-255-distinct"></a></h3>
 <p>Brief de relecture (nemeton #699) : <code><a href="reference/build_cvat_precomputed.html">build_cvat_precomputed()</a></code> écrivait le CVAT avec <code>vat_combined(as_byte = TRUE)</code>, où le relief maximal (v &gt;= 0,996) vaut 255, comme le nodata ; un relief valide devenait un trou dans le <code>cvat.tif</code> de Groma. Correctif dans <code>R/cvat_precompute.R</code> seulement : relief flottant, <code>.rvt_byte_scale01()</code>, valide ramené à 254, NA -&gt; 255, <code>NAflag = 255</code> déclaré. <code>.rvt_byte_scale01()</code> et <code>vat_combined(as_byte = TRUE)</code> ne bougent pas (parité plugin RVT). Pas de migration des caches ; cycle dev, pas de release. Choix : pas de bump <code>DESCRIPTION</code> (reste <code>2.6.3.9000</code>), entrée NEWS en tête « development version ».</p>
